@@ -216,7 +216,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { p.classList.add('is-open'); }); });
     openPanel = p;
     var box = $('.case-panel__box', p); box.scrollTop = 0; box.focus({ preventScroll: true });
-    $$('.case-tile[data-case="' + id + '"]').forEach(function (t) { t.setAttribute('aria-expanded', 'true'); });
+    $$('[data-case="' + id + '"]').forEach(function (t) { t.setAttribute('aria-expanded', 'true'); });
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     var v = $('video[data-src]', p);
     if (v) { if (!v.src) v.src = (!v.canPlayType('video/mp4; codecs="avc1.4d401e"') && v.dataset.srcWebm) ? v.dataset.srcWebm : v.dataset.src; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
@@ -226,7 +226,7 @@
     var p = openPanel; if (!p) return;
     p.classList.remove('is-open');
     var v = $('video', p); if (v) v.pause();
-    $$('.case-tile[data-case="' + p.id + '"]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+    $$('[data-case="' + p.id + '"]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
     openPanel = null;
     setTimeout(function () { if (!p.classList.contains('is-open')) p.setAttribute('hidden', 'until-found'); }, reduce ? 0 : 360);
     document.body.classList.remove('is-locked');
@@ -235,7 +235,13 @@
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
   }
-  $$('.case-tile').forEach(function (t) { t.addEventListener('click', function () { openCase(t.dataset.case, { from: t }); }); });
+  $$('[data-case]').forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      if (t.hash && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+      e.preventDefault();
+      openCase(t.dataset.case, { from: t });
+    });
+  });
   $$('.case-panel').forEach(function (p) {
     $$('[data-close]', p).forEach(function (b) { b.addEventListener('click', function () { closeCase(); }); });
     // Поиск по странице находит текст кейса: открываем панель
